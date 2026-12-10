@@ -153,6 +153,7 @@ details.more[open] summary{margin-bottom:10px}
     <button data-mt="sched">ตารางสอน<span class="cnt" id="cSched">0</span></button>
     <button data-mt="mates">ครูสอนแทน<span class="cnt" id="cMates">0</span></button>
     <button data-mt="off">ผู้ลงนาม</button>
+    <button data-mt="tdb">ฐานข้อมูลครู<span class="cnt" id="cTdb">0</span></button>
   </div>
 
   <div data-mp="me">
@@ -240,6 +241,43 @@ details.more[open] summary{margin-bottom:10px}
         <p class="hint" style="grid-column:span 12;margin-top:-6px">ถ้าท่านติดราชการ ให้เปลี่ยนชื่อและตำแหน่งในใบมอบงาน/สอนแทนได้ เช่น "รักษาการ…" หรือ "ปฏิบัติราชการแทน…" พิมพ์เองหรือเลือกจากรายการก็ได้</p>
       </div>
       <p class="hint">ค่าเริ่มต้นตรงกับใบลาฉบับใหม่ของงานบุคลากร ถ้ามีการเปลี่ยนตัวผู้ลงนาม แก้ชื่อในช่องด้านบนได้เลย</p>
+    </div>
+  </div>
+  <div data-mp="tdb" hidden>
+    <div class="card">
+      <h2>ครูในฐานข้อมูล <small id="tdbSum"></small></h2>
+      <div id="tdbList"></div>
+      <p class="hint">ครูที่อยู่ในฐานข้อมูล จะถูกแนะนำเมื่อเลือกครูสอนแทน และดูได้ว่าว่างหรือติดสอนตามตารางสอน</p>
+    </div>
+    <div class="card">
+      <h2>เพิ่มครู / ตารางสอน <small>เพิ่มครูแผนกอื่นหรือครูที่ยังไม่มีในรายการ</small></h2>
+      <div class="g">
+        <label class="f s3">คำนำหน้า<select class="in" id="tdPre"><option>นาย</option><option>นาง</option><option>นางสาว</option><option value="">อื่น ๆ / ยศ</option></select></label>
+        <label class="f s5"><span>ชื่อ - นามสกุล <em>*</em></span><input class="in" id="tdName" autocomplete="off"></label>
+        <label class="f s4">แผนกวิชา<input class="in" id="tdDept" placeholder="เช่น ช่างยนต์" list="dlDept" autocomplete="off"><datalist id="dlDept"></datalist></label>
+        <label class="f">หัวหน้าแผนกวิชา (ชื่อ-สกุล)<input class="in" id="tdHead" autocomplete="off"></label>
+      </div>
+      <label class="f" style="margin-top:12px">ตารางสอน (วางจาก Excel ทีละหลายบรรทัด ไม่ใส่ก็ได้)
+        <textarea class="in" id="tdSched" style="min-height:110px;font-size:14px" placeholder="จันทร์&#9;08.00-11.00&#9;20100-1003&#9;งานฝึกฝีมือ&#9;ชย.1/5&#9;รง.3&#9;ป&#10;อังคาร&#9;09.00-12.00&#9;20001-1001&#9;อาชีวอนามัย&#9;ชฟ.1/1&#9;ห้อง 205&#9;ท"></textarea></label>
+      <p class="hint">เรียงคอลัมน์: วัน · เวลา · รหัสวิชา · ชื่อวิชา · ชั้น/กลุ่ม · ห้อง · ท/ป (วันและเวลาจำเป็น ที่เหลือเว้นว่างได้) วันใช้ได้ทั้ง จันทร์ / จ. / 1 · เวลาเขียนแบบ 08.00-11.00</p>
+      <div class="rowbtns"><button class="btn pri" id="tdAdd">เพิ่มครูคนนี้</button><button class="btn" id="tdMe">เพิ่มตัวฉัน (จากข้อมูลที่กรอกไว้)</button></div>
+      <p class="hint" id="tdMsg"></p>
+    </div>
+    <div class="card">
+      <h2>แชร์ให้ครูทุกคนใช้ <small>ครูที่เพิ่มในหน้านี้เก็บไว้ในเครื่องนี้เท่านั้น</small></h2>
+      <p class="hint" style="margin-top:0">ถ้าต้องการให้ทุกคนเห็นครูและตารางเดียวกัน ให้ทำตามนี้</p>
+      <ol class="hint" style="margin:4px 0 10px;padding-left:20px;line-height:1.7">
+        <li>ครูแต่ละคนกรอกข้อมูลของตัวเอง แล้วกด “ส่งออกข้อมูลของฉัน” ส่งไฟล์ให้ผู้ดูแลระบบ (ทาง LINE ได้)</li>
+        <li>ผู้ดูแลระบบกด “นำเข้าไฟล์ของครู” เลือกไฟล์ที่ได้รับ (เลือกหลายไฟล์พร้อมกันได้)</li>
+        <li>กด “ส่งออก teachers.js” แล้วนำไฟล์ไปอัปโหลดทับไฟล์เดิมใน GitHub ทุกคนจะเห็นข้อมูลใหม่</li>
+      </ol>
+      <div class="rowbtns">
+        <button class="btn" id="tdExpMe">ส่งออกข้อมูลของฉัน (.json)</button>
+        <label class="btn" style="display:inline-flex;align-items:center">นำเข้าไฟล์ของครู<input type="file" id="tdImp" accept=".json,application/json" multiple hidden></label>
+        <button class="btn pri" id="tdExpJs">ส่งออก teachers.js</button>
+      </div>
+      <label class="f s4" style="margin-top:12px;max-width:220px">ภาคเรียน (ใช้ตอนส่งออก)<input class="in" id="tdTerm" placeholder="เช่น 1/2570"></label>
+      <p class="hint" id="tdMsg2"></p>
     </div>
   </div>
 </section>
@@ -497,51 +535,22 @@ details.more[open] summary{margin-bottom:10px}
   <button class="btn pri" id="nextBtn">ถัดไป →</button>
 </div></div>
 
+<script src="teachers.js"></script>
 <script>
-/* ---------- ตารางสอนแผนกวิชาช่างเทคนิคพื้นฐาน ภาคเรียนที่ 2/2569 (ถอดจากตารางสอน.pdf) ---------- */
-const DEPT={term:'2/2569',dept:'ช่างเทคนิคพื้นฐาน',head:'นางสาวรจนา กนกหกุล',teachers:[
-{prefix:'นางสาว',name:'รจนา กนกหกุล',role:'หัวหน้าแผนกวิชาเทคนิคพื้นฐาน',
- subj:[['20100-1003','งานฝึกฝีมือ'],['20001-1001','อาชีวอนามัยและสิ่งแวดล้อม'],['30000-2002','กิจกรรมเสริมสร้างสุจริต จิตอาสา']],
- sched:[[1,'08.00-11.00','20100-1003','ป','ชย.1/5','รง.3 ตะไบ 1'],[1,'12.00-15.00','20100-1003','ป','ชย.1/5','รง.3 ตะไบ 1'],
-  [2,'08.00-11.00','20100-1003','ป','ชฟ.1/1','รง.3 ตะไบ 1'],[2,'12.00-15.00','20100-1003','ป','ชฟ.1/1','รง.3 ตะไบ 1'],
-  [3,'09.00-10.00','20001-1001','ท','ชย.1/3-4','ท.ระบบราง'],[3,'10.00-12.00','20001-1001','ป','ชย.1/3-4','ท.ระบบราง'],[3,'14.00-16.00','30000-2002','','ทร.4/1-2',''],
-  [4,'09.00-12.00','20100-1003','ป','ชอ.1/1','รง.3 ตะไบ 1'],[4,'13.00-16.00','20100-1003','ป','ชอ.1/1','รง.3 ตะไบ 1']]},
-{prefix:'นาย',name:'วีระศักดิ์ บุตรเถื่อน',role:'ผู้ช่วยงานปกครอง, ผู้ช่วยงานพัสดุแผนก',
- subj:[['20100-1006','งานเครื่องมือกลเบื้องต้น'],['20100-1003','งานฝึกฝีมือ'],['20000-2004','กิจกรรมเสริมสร้างสุจริตจิตอาสา']],
- sched:[[1,'08.00-09.00','20100-1006','ท','ชอ.1/3','ทป.1 งานกลึง'],[1,'09.00-12.00','20100-1006','ป','ชอ.1/3','ทป.1 งานกลึง'],[1,'13.00-14.00','20100-1006','ท','ชช.2/1','ทป.1 งานกลึง'],[1,'14.00-17.00','20100-1006','ป','ชช.2/1','ทป.1 งานกลึง'],
-  [2,'08.00-11.00','20100-1003','ป','ชฟ.1/2','รง.3 ตะไบ 2'],[2,'12.00-15.00','20100-1003','ป','ชฟ.1/2','รง.3 ตะไบ 2'],
-  [3,'09.00-12.00','20100-1006','ป','ชฟ.2/3','ทป.1 งานกลึง'],[3,'14.00-16.00','20000-2004','','ชย.2/3-4',''],
-  [4,'08.00-11.00','20100-1003','ป','ชฟ.1/5','รง.3 ตะไบ 4'],[4,'12.00-15.00','20100-1003','ป','ชฟ.1/5','รง.3 ตะไบ 4'],
-  [5,'08.00-11.00','20100-1003','ป','ชอ.1/3','รง.3 ตะไบ 3'],[5,'12.00-15.00','20100-1003','ป','ชอ.1/3','รง.3 ตะไบ 3']]},
-{prefix:'นาย',name:'ทรงวุฒิ กาฝาก',role:'ผู้ช่วยงานหลักสูตรการเรียนการสอน',
- subj:[['20100-1001','เขียนแบบเทคนิคเบื้องต้น'],['20001-1001','สุขภาพความปลอดภัยและสิ่งแวดล้อม']],
- sched:[[1,'08.00-09.00','20100-1001','ท','ชฟ.1/1-2','ท.เขียนแบบ รง.3/1'],[1,'09.00-12.00','20100-1001','ป','ชฟ.1/1-2','ท.เขียนแบบ รง.3/1'],
-  [2,'08.00-09.00','20100-1001','ท','ชฟ.1/5-6','ท.เขียนแบบ รง.3/1'],[2,'09.00-12.00','20100-1001','ป','ชฟ.1/5-6','ท.เขียนแบบ รง.3/1'],[2,'14.00-15.00','20001-1001','ท','ชก.2/3-4','ท.รง.3/1'],[2,'15.00-17.00','20001-1001','ป','ชก.2/3-4','ท.รง.3/1'],
-  [3,'08.00-09.00','20100-1001','ท','ชอ.1/3','ท.เขียนแบบ รง.3/1'],[3,'09.00-12.00','20100-1001','ป','ชอ.1/3','ท.เขียนแบบ รง.3/1'],
-  [4,'08.00-09.00','20100-1001','ท','ชย.1/3-4','ท.เขียนแบบ รง.3/1'],[4,'09.00-12.00','20100-1001','ป','ชย.1/3-4','ท.เขียนแบบ รง.3/1'],[4,'13.00-14.00','20100-1001','ท','ชย.1/1-2','ท.เขียนแบบ รง.3/1'],[4,'14.00-17.00','20100-1001','ป','ชย.1/1-2','ท.เขียนแบบ รง.3/1'],
-  [5,'08.00-09.00','20100-1001','ท','ชอ.1/1-2','ท.เขียนแบบ รง.3/1'],[5,'09.00-12.00','20100-1001','ป','ชอ.1/1-2','ท.เขียนแบบ รง.3/1']]},
-{prefix:'นาย',name:'วัชรพล ปานเพ็ชร์',role:'ผู้ช่วยหัวหน้าแผนกวิชาเทคนิคพื้นฐาน',
- subj:[['20100-1003','งานฝึกฝีมือ'],['20100-1006','งานเครื่องมือกลเบื้องต้น'],['20001-1001','สุขภาพความปลอดภัยและสิ่งแวดล้อม'],['20000-2004','กิจกรรมเสริมสร้างสุจริตจิตอาสา']],
- sched:[[1,'08.00-11.00','20100-1003','ป','ชย.1/6','รง.3 ตะไบ 2'],[1,'12.00-15.00','20100-1003','ป','ชย.1/6','รง.3 ตะไบ 2'],
-  [2,'08.00-09.00','20001-1001','ท','ชม.1/3-4','ท.ระบบราง'],[2,'09.00-11.00','20001-1001','ป','ชม.1/3-4','ท.ระบบราง'],[2,'12.00-13.00','20001-1001','ท','ชม.1/1-2','ท.ระบบราง'],[2,'13.00-15.00','20001-1001','ป','ชม.1/1-2','ท.ระบบราง'],
-  [3,'08.00-09.00','20100-1006','ท','ชฟ.2/3-4','ทป.1 งานกลึง'],[3,'09.00-12.00','20100-1006','ป','ชฟ.2/4','ทป.1 งานเจียระนัย'],[3,'14.00-16.00','20000-2004','','ชบ.2/1-2',''],
-  [4,'08.00-11.00','20100-1003','ป','ชฟ.1/6','รง.3 ตะไบ 3'],[4,'12.00-15.00','20100-1003','ป','ชฟ.1/6','รง.3 ตะไบ 3'],
-  [5,'08.00-11.00','20100-1003','ป','ชฟ.1/4','รง.3 ตะไบ 1'],[5,'12.00-15.00','20100-1003','ป','ชฟ.1/4','รง.3 ตะไบ 1']]},
-{prefix:'นาย',name:'ธรณ์ภาคย์ เสถียรนนทภัทร์',role:'ผู้ช่วยหัวหน้างานกิจกรรมนักเรียนนักศึกษา (นักศึกษาวิชาทหาร)',
- subj:[['20001-1001','สุขภาพความปลอดภัยและสิ่งแวดล้อม'],['20100-1006','งานเครื่องมือกลเบื้องต้น'],['30100-0001','งานเทคนิคและเครื่องมือกลพื้นฐานสำหรับงานไฟฟ้า'],['20100-1001','เขียนแบบเทคนิคเบื้องต้น'],['30000-2002','กิจกรรมเสริมสร้างสุจริตจิตอาสา']],
- sched:[[1,'08.00-09.00','20001-1001','ท','ชย.1/1-2','ท.รง.3/3'],[1,'09.00-11.00','20001-1001','ป','ชย.1/1-2','ท.รง.3/3'],[1,'13.00-14.00','20001-1001','ท','ชซ.1/1, ชม.1/5','ท.รง.3/2'],[1,'14.00-16.00','20001-1001','ป','ชซ.1/1, ชม.1/5','ท.รง.3/2'],
-  [2,'08.00-09.00','20100-1001','ท','ชฟ.1/3-4','ท.ระบบราง 3'],[2,'09.00-12.00','20100-1001','ป','ชฟ.1/3-4','ท.ระบบราง 3'],[2,'13.00-14.00','20001-1001','ท','สท.1/3-4','ท.รง.3/3'],[2,'14.00-16.00','20001-1001','ป','สท.1/3-4','ท.รง.3/3'],
-  [3,'08.00-09.00','20001-1001','ท','ชก.2/5-6','ท.รง.3/3'],[3,'09.00-11.00','20001-1001','ป','ชก.2/5-6','ท.รง.3/3'],[3,'14.00-16.00','30000-2002','','ชบ.4/1',''],
-  [4,'08.00-09.00','30100-0001','ท','ชฟ.4/5-6','ทป.1 งานกลึง'],[4,'09.00-12.00','30100-0001','ป','ชฟ.4/5','ทป.1 งานกลึง'],[4,'13.00-16.00','30100-0001','ป','ชฟ.4/5','ทป.1 งานกลึง'],
-  [5,'09.00-12.00','20100-1006','ป','ชฟ.2/2','ทป.1 งานเจียระนัย'],[5,'14.00-17.00','20100-1006','ป','ชอ.1/1','ทป.1 งานกลึง']]},
-{prefix:'นาย',name:'นพพล เพ็งนู',role:'ผู้ช่วยหัวหน้างานกิจกรรมนักเรียน นักศึกษา (ลูกเสือ - เนตรนารี)',
- subj:[['20001-1001','สุขภาพความปลอดภัยและสิ่งแวดล้อม'],['20100-1006','งานเครื่องมือกลเบื้องต้น'],['30100-0001','งานเทคนิคและเครื่องมือกลพื้นฐานสำหรับงานไฟฟ้า'],['20000-2004','กิจกรรมเสริมสร้างสุจริตจิตอาสา']],
- sched:[[1,'08.00-09.00','20001-1001','ท','สท.1/1-2','ท.รง.3/2'],[1,'09.00-11.00','20001-1001','ป','สท.1/1-2','ท.รง.3/2'],
-  [2,'08.00-09.00','20001-1001','ท','ทค.2/1-2','ท.รง.3/2'],[2,'09.00-11.00','20001-1001','ป','ทค.2/1-2','ท.รง.3/2'],[2,'13.00-14.00','20001-1001','ท','ชก.2/1-2','ท.รง.3/2'],[2,'14.00-16.00','20001-1001','ป','ชก.2/1-2','ท.รง.3/2'],
-  [3,'08.00-09.00','20001-1001','ท','ชย.1/5-6','ท.รง.3/2'],[3,'09.00-11.00','20001-1001','ป','ชย.1/5-6','ท.รง.3/2'],[3,'14.00-16.00','20000-2004','','ชก.2/3-4',''],
-  [4,'09.00-12.00','30100-0001','ป','ชฟ.4/6','ทป.1 งานเจียระนัย'],[4,'13.00-16.00','30100-0001','ป','ชฟ.4/6','ทป.1 งานเจียระนัย'],
-  [5,'08.00-09.00','20100-1006','ท','ชฟ.2/1-2','ทป.1 งานกลึง'],[5,'09.00-12.00','20100-1006','ป','ชฟ.2/1','ทป.1 งานกลึง'],[5,'13.00-14.00','20100-1006','ท','ชอ.1/1-2','ทป.1 งานกลึง'],[5,'14.00-17.00','20100-1006','ป','ชอ.1/2','ทป.1 งานเจียระนัย']]}
-]};
+/* ฐานข้อมูลครู = teachers.js (ทุกคนเห็นเหมือนกัน) + ครูที่เพิ่มเองในเครื่องนี้ */
+const XKEY='stc-leave-extra-v1';
+const DB=(window.TEACHER_DB&&Array.isArray(window.TEACHER_DB.depts))?window.TEACHER_DB:{term:'',depts:[]};
+let XDB=[];try{XDB=JSON.parse(localStorage.getItem(XKEY)||'[]')||[]}catch(e){XDB=[]}
+const DEPT={term:DB.term||'',dept:'',head:'',teachers:[]};
+function rebuildDept(){
+  const out=[],seen=new Set();
+  const add=(t,d,h,x)=>{if(!t||!t.name||seen.has(t.name))return;seen.add(t.name);out.push({...t,dept:t.dept||d||'',head:t.head||h||'',subj:t.subj||[],sched:t.sched||[],x:x})};
+  XDB.forEach(t=>add(t,t.dept,t.head,1));
+  DB.depts.forEach(d=>(d.teachers||[]).forEach(t=>add(t,d.dept,d.head,0)));
+  DEPT.teachers=out;DEPT.dept=(DB.depts[0]&&DB.depts[0].dept)||'';DEPT.head=(DB.depts[0]&&DB.depts[0].head)||'';
+}
+function saveX(){try{localStorage.setItem(XKEY,JSON.stringify(XDB))}catch(e){}}
+rebuildDept();
 </script>
 <script>
 /* ---------- state ---------- */
@@ -549,7 +558,7 @@ const KEY='stc-leave-v1';
 const todayISO=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const DEF_OFF={personnel:'นางสาวประกายวรรณ ธรรมสังวาลย์',vpAcadLeave:'นายบดีรัฏฐ์ ฐิติวิชญ์ภูวเสฏฐ์',director:'นางอรทัย โยธินรุ่งเรือง สุดสงวน',vpRes:'นางสาวสำราญจิตร์ ภูมี',curr:'นางสาวศิริมา ทานน',vpAcad:'นายบดีรัฏฐ์ ฐิติวิชญ์ภูวเสฏฐ์',currPos:'หัวหน้างานพัฒนาหลักสูตรและการจัดการเรียนรู้',vpAcadPos:'รองผู้อำนวยการฝ่ายวิชาการ'};
 function fresh(){return{
-  p:{prefix:'นาย',name:'ธรณ์ภาคย์ เสถียรนนทภัทร์',pos:'ครู',dept:'ช่างเทคนิคพื้นฐาน',head:DEPT.head},
+  p:{prefix:'นาย',name:'',pos:'ครู',dept:'',head:''},
   l:{at:'วิทยาลัยเทคนิคสัตหีบ',date:todayISO,type:'',reason:'',from:'',to:'',days:'',daysAuto:true,contact:'',lastType:'',lastFrom:'',lastTo:'',lastDays:'',stat:{sick:'',biz:'',mat:''}},
   mode:'',step:1,
   w:{week:'',date:'',t1:'',t2:'',tprefix:'นาย',tname:'',tdept:'',aprefix:'นาย',aname:'',adept:'',signer:'',rows:[],rowsKey:''},
@@ -567,7 +576,7 @@ const TK=k=>k==='assign'?{prefix:S.w.aprefix,name:S.w.aname,dept:S.w.adept}:{pre
 const rowsK=k=>S.w.rows.filter(r=>(r.k||defK())===k);
 function kinds(){const used=r=>r.date||r.code||r.name||r.time;const a=['sub','assign'].filter(k=>rowsK(k).some(used));return a.length?a:[defK()]}
 const RS=x=>Array.isArray(x)?x:x?rowsK(x):S.w.rows;
-function people(){const seen=new Set();return[...DEPT.teachers.map(t=>({prefix:t.prefix,name:t.name,dept:DEPT.dept,t})),...S.mates.filter(m=>m.name).map(m=>({prefix:m.prefix,name:m.name.trim(),dept:m.dept}))].filter(m=>m.name!==S.p.name&&!seen.has(m.name)&&seen.add(m.name))}
+function people(){const seen=new Set();return[...DEPT.teachers.map(t=>({prefix:t.prefix,name:t.name,dept:t.dept,t})),...S.mates.filter(m=>m.name).map(m=>({prefix:m.prefix,name:m.name.trim(),dept:m.dept}))].filter(m=>m.name!==S.p.name&&!seen.has(m.name)&&seen.add(m.name))}
 function personOf(name){return people().find(m=>m.name===name)}
 /* units = one sheet each: สอนแทน split by teacher, มอบงาน one sheet */
 function units(){const out=[];kinds().forEach(k=>{if(k==='assign'){out.push({kind:k,T:TK(k),rows:rowsK(k)});return}
@@ -607,7 +616,7 @@ function onField(el){
   if(k==='l.from'||k==='l.to'){if(k==='l.from'&&(!S.l.to||S.l.to<S.l.from)){S.l.to=S.l.from;fillInputs()}recalcDays()}
   if(k==='l.days'){S.l.daysAuto=(el.value.trim()==='');if(S.l.daysAuto)recalcDays()}
   if(k==='mode'){setAllKind(S.mode);renderRows()}
-  if(k==='w.tname'||k==='w.aname'){const p=k[2];const nm=S.w[p+'name'].trim();const t=DEPT.teachers.find(t=>t.name===nm);const m=S.mates.find(m=>m.name&&m.name.trim()===nm)||(t&&{prefix:t.prefix,name:t.name,dept:DEPT.dept});renderFree();if(m){S.w[p+'prefix']=m.prefix;if(m.dept)S.w[p+'dept']=m.dept;fillInputs()}}
+  if(k==='w.tname'||k==='w.aname'){const p=k[2];const nm=S.w[p+'name'].trim();const t=DEPT.teachers.find(t=>t.name===nm);const m=S.mates.find(m=>m.name&&m.name.trim()===nm)||(t&&{prefix:t.prefix,name:t.name,dept:t.dept});renderFree();if(m){S.w[p+'prefix']=m.prefix;if(m.dept)S.w[p+'dept']=m.dept;fillInputs()}}
   if(k==='p.head')S.w.signer=S.p.head;
   if(k==='p.name'||k==='p.prefix'||k==='p.pos'||k==='p.dept')renderWho();
   updateStats();save();$('#errMsg').textContent='';
@@ -747,7 +756,7 @@ function renderWho(){$('#whoName').textContent=fullName(S.p.prefix,S.p.name)||'�
 function mtab(t){fillInputs();S.mt=t;$$('[data-mt]').forEach(b=>b.classList.toggle('on',b.dataset.mt===t));$$('[data-mp]').forEach(p=>p.hidden=p.dataset.mp!==t);save()}
 $$('[data-mt]').forEach(b=>b.onclick=()=>mtab(b.dataset.mt));
 function counts(){$('#cSubj').textContent=S.subj.length;$('#cSched').textContent=S.sched.length;$('#cMates').textContent=S.mates.length}
-function renderMaster(){initPick();renderSig();mtab(S.mt||'me');renderSubj();renderSchedM();renderMates();fillInputs()}
+function renderMaster(){initPick();renderTdb();renderSig();mtab(S.mt||'me');renderSubj();renderSchedM();renderMates();fillInputs()}
 const MI=(c,i,k,lab,sp,ph,kind)=>`<label class="f ${sp}">${lab}<input class="in" ${kind==='decimal'?'inputmode="decimal"':''} data-m="${c}.${i}.${k}" value="${esc(S[c][i][k]??'')}" ${ph?`placeholder="${ph}"`:''}></label>`;
 const DEL=(c,i)=>`<button class="x" data-del="${c}.${i}" aria-label="ลบ">ลบ</button>`;
 const subjLabel=s=>[s.code,s.name,s.level].filter(Boolean).join(' · ');
@@ -784,7 +793,7 @@ function refreshLists(){
   let dh=$('#dlHead');if(!dh){dh=document.createElement('datalist');dh.id='dlHead';document.body.appendChild(dh)}
   dh.innerHTML=DEPT.teachers.map(t=>`<option value="${esc(t.prefix+t.name)}"></option>`).join('');
   let dm=$('#dlMates');if(!dm){dm=document.createElement('datalist');dm.id='dlMates';document.body.appendChild(dm)}
-  const seen=new Set();dm.innerHTML=[...S.mates,...DEPT.teachers.map(t=>({prefix:t.prefix,name:t.name,dept:DEPT.dept}))].filter(m=>m.name&&m.name!==S.p.name&&!seen.has(m.name)&&seen.add(m.name)).map(m=>`<option value="${esc(m.name)}">${esc(m.dept||'')}</option>`).join('');
+  const seen=new Set();dm.innerHTML=[...S.mates,...DEPT.teachers.map(t=>({prefix:t.prefix,name:t.name,dept:t.dept}))].filter(m=>m.name&&m.name!==S.p.name&&!seen.has(m.name)&&seen.add(m.name)).map(m=>`<option value="${esc(m.name)}">${esc(m.dept||'')}</option>`).join('');
 }
 function onMaster(e){
   const a=e.target.dataset.m;if(!a)return;const[c,i,k]=a.split('.');const it=S[c][+i];if(!it)return;const v=e.target.value;
@@ -837,11 +846,13 @@ $('#addMate').onclick=()=>{S.mates.push({prefix:'นาย',name:'',dept:S.p.dep
 const findT=n=>DEPT.teachers.find(t=>t.name===String(n||'').trim());
 function tSched(t){const sn=Object.fromEntries(t.subj);return t.sched.map(([day,time,code,kind,level,room])=>({day,time,code,name:sn[code]||'',level,room,kind,h:hrsOf(time),manual:false}))}
 function loadTeacher(t,quiet){
-  Object.assign(S.p,{prefix:t.prefix,name:t.name,dept:DEPT.dept});if(!S.p.head||S.p.head===DEPT.head||quiet)S.p.head=DEPT.head;
+  Object.assign(S.p,{prefix:t.prefix,name:t.name,dept:t.dept});if(t.head)S.p.head=t.head;
   S.subj=t.subj.map(([code,name])=>({code,name,level:''}));S.sched=tSched(t);S.ttLoaded=DEPT.term+'|'+t.name;S.w.rowsKey='';save();
   if(!quiet){fillInputs();renderMaster();renderWho();$('#loadMsg').textContent=`ดึงแล้ว: ${t.subj.length} รายวิชา · ${t.sched.length} คาบสอน/สัปดาห์ ของ${t.prefix}${t.name}`;$('#loadMsg').style.color='var(--ok)'}
 }
-function initPick(){$('#termLbl').textContent='ภาคเรียนที่ '+DEPT.term+' · แผนกวิชา'+DEPT.dept;$('#pickT').innerHTML='<option value="">— เลือกชื่อครู —</option>'+DEPT.teachers.map((t,i)=>`<option value="${i}" ${t.name===S.p.name?'selected':''}>${esc(t.prefix+t.name)}</option>`).join('')}
+function initPick(){$('#termLbl').textContent=DEPT.term?'ภาคเรียนที่ '+DEPT.term:'';
+  const by={};DEPT.teachers.forEach((t,i)=>{(by[t.dept||'อื่น ๆ']=by[t.dept||'อื่น ๆ']||[]).push([t,i])});
+  $('#pickT').innerHTML='<option value="">— เลือกชื่อครู —</option>'+Object.keys(by).map(d=>`<optgroup label="${esc(d?'แผนกวิชา'+d:'')}">`+by[d].map(([t,i])=>`<option value="${i}" ${t.name===S.p.name?'selected':''}>${esc(t.prefix+t.name)}</option>`).join('')+'</optgroup>').join('')}
 $('#loadT').onclick=()=>{const i=$('#pickT').value;if(i===''){$('#loadMsg').textContent='เลือกชื่อก่อน';$('#loadMsg').style.color='var(--err)';return}loadTeacher(DEPT.teachers[+i])};
 function busyOf(t,rows){let n=0;const ts=tSched(t);rows.forEach(r=>{const p=parseTime(r.time);if(!r.date||!p)return;const wd=pd(r.date).getDay();if(ts.some(s=>+s.day===wd&&(q=>q&&q.a<p.b&&p.a<q.b)(parseTime(s.time))))n++});return n}
 function renderFree(){
@@ -849,10 +860,10 @@ function renderFree(){
   $$('[data-free]').forEach(box=>{const k=box.dataset.free;
   const rows=rowsK(k).filter(r=>r.date&&parseTime(r.time));
   if(!rows.length){box.innerHTML='';return}const cur=TK(k).name;
-  const list=DEPT.teachers.filter(t=>t.name!==S.p.name).map(t=>({t,n:busyOf(t,rows)})).sort((a,b)=>a.n-b.n);
-  box.innerHTML=`<div class="hd">ครูในแผนกที่ว่างตรงกับคาบ${k==='sub'?'สอนแทน':'มอบงาน'} (ตามตารางสอน ${DEPT.term}) · แตะเพื่อเลือก</div><div class="tl">`+list.map(({t,n})=>`<button class="tch ${n?'busy':'ok'} ${cur===t.name?'sel':''}" data-ft="${DEPT.teachers.indexOf(t)}" data-fk="${k}"><b>${esc(t.prefix+t.name)}</b><span>${n?`ติดสอน ${n} จาก ${rows.length} คาบ`:'ว่างทุกคาบ'}</span></button>`).join('')+'</div>'});
+  const list=DEPT.teachers.filter(t=>t.name!==S.p.name&&t.sched.length).map(t=>({t,n:busyOf(t,rows)})).sort((a,b)=>a.n-b.n||(+(b.t.dept===S.p.dept)-+(a.t.dept===S.p.dept)));
+  box.innerHTML=`<div class="hd">ครูที่ว่างตรงกับคาบ${k==='sub'?'สอนแทน':'มอบงาน'}${DEPT.term?` (ตามตารางสอน ${DEPT.term})`:''} · แตะเพื่อเลือก</div><div class="tl">`+list.map(({t,n})=>`<button class="tch ${n?'busy':'ok'} ${cur===t.name?'sel':''}" data-ft="${DEPT.teachers.indexOf(t)}" data-fk="${k}"><b>${esc(t.prefix+t.name)}</b><span>${n?`ติดสอน ${n} จาก ${rows.length} คาบ`:'ว่างทุกคาบ'}${t.dept&&t.dept!==S.p.dept?` · ${esc(t.dept)}`:''}</span></button>`).join('')+'</div>'});
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;const t=DEPT.teachers[+b.dataset.ft];const p=b.dataset.fk==='assign'?'a':'t';S.w[p+'prefix']=t.prefix;S.w[p+'name']=t.name;S.w[p+'dept']=DEPT.dept;save();fillInputs();renderFree();if(p==='t')renderRows()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;const t=DEPT.teachers[+b.dataset.ft];const p=b.dataset.fk==='assign'?'a':'t';S.w[p+'prefix']=t.prefix;S.w[p+'name']=t.name;S.w[p+'dept']=t.dept;save();fillInputs();renderFree();if(p==='t')renderRows()});
 const CODE_RE=/^\d{4,5}\s*[-–]\s*\d{3,4}$/, LV_RE=/(ปวช|ปวส|ป\.ตรี|ทล\.|ปทส|\d\s*\/\s*\d)/;
 function parseSubjects(txt){
   const out=[];
@@ -1065,12 +1076,81 @@ $('#dlHtml').onclick=async()=>{
   try{const r=await saveFile(fileBase()+'.html',doc);$('#dlMsg').style.color='var(--ok)';$('#dlMsg').textContent='บันทึกไฟล์แล้ว เปิดไฟล์เพื่อสั่งพิมพ์'}catch(e){dlErr(e)}
 };
 
+
+/* ---------- teacher database (เพิ่มครู / นำเข้า / ส่งออก) ---------- */
+const DAYS={'จันทร์':1,'จ':1,'mon':1,'1':1,'อังคาร':2,'อ':2,'tue':2,'2':2,'พุธ':3,'พ':3,'wed':3,'3':3,'พฤหัสบดี':4,'พฤหัส':4,'พฤ':4,'thu':4,'4':4,'ศุกร์':5,'ศ':5,'fri':5,'5':5,'เสาร์':6,'ส':6,'sat':6,'6':6,'อาทิตย์':0,'อา':0,'sun':0,'7':0,'0':0};
+function parseSchedText(txt){
+  const out=[];let bad=0;
+  String(txt||'').split(/\r?\n/).forEach(line=>{
+    if(!line.trim())return;
+    const c=(line.includes('\t')?line.split('\t'):line.includes('|')?line.split('|'):line.split(',')).map(x=>x.trim());
+    const d=DAYS[c[0].replace(/^วัน/,'').replace(/\.$/,'').toLowerCase()];const tm=parseTime(c[1]);
+    if(d===undefined||!tm){bad++;return}
+    const kind=/^ท/.test(c[6]||'')?'ท':/^ป/.test(c[6]||'')?'ป':'';
+    out.push([d,tm.sa+'-'+tm.sb,c[2]||'',c[3]||'',c[4]||'',c[5]||'',kind]);
+  });
+  return{rows:out,bad};
+}
+function mkTeacher({prefix,name,dept,head,pos,rows}){
+  const nm={};const sched=[];
+  rows.forEach(([d,tm,code,sname,level,room,kind])=>{const key=code||sname;if(key&&!nm[key])nm[key]=sname||'';sched.push([+d,tm,key,kind||'',level||'',room||''])});
+  return{prefix:prefix||'',name:name.trim(),role:pos||'',dept:(dept||'').trim(),head:(head||'').trim(),subj:Object.entries(nm),sched};
+}
+function meTeacher(){
+  const rows=S.sched.filter(x=>x.day!==''&&parseTime(x.time)).map(x=>[x.day,x.time,x.code||'',x.name||'',x.level||'',x.room||'',x.kind||'']);
+  const t=mkTeacher({prefix:S.p.prefix,name:S.p.name||'',dept:S.p.dept,head:S.p.head,pos:S.p.pos,rows});
+  S.subj.forEach(x=>{const k=x.code||x.name;if(k&&!t.subj.some(a=>a[0]===k))t.subj.push([k,x.name||''])});
+  return t;
+}
+function addX(t){const i=XDB.findIndex(x=>x.name===t.name);if(i>=0)XDB[i]=t;else XDB.push(t);saveX();rebuildDept();refreshAfterDb()}
+function refreshAfterDb(){initPick();refreshLists();renderTdb();renderFree()}
+function renderTdb(){
+  const by={};DEPT.teachers.forEach(t=>{(by[t.dept||'อื่น ๆ']=by[t.dept||'อื่น ๆ']||[]).push(t)});
+  const n=DEPT.teachers.length;$('#cTdb').textContent=n;
+  $('#tdbSum').textContent=n?`${n} คน · ${Object.keys(by).length} แผนก`:'ยังไม่มีข้อมูล';
+  $('#tdbList').innerHTML=n?Object.keys(by).map(d=>`<div class="dayH">${esc(d?'แผนกวิชา'+d:'ไม่ระบุแผนก')} · ${by[d].length} คน</div><div class="lst">`+by[d].map(t=>`<div class="it"><div><b>${esc(t.prefix+t.name)}</b><div class="hint" style="margin:0">${t.sched.length?t.sched.length+' คาบ/สัปดาห์':'ยังไม่มีตารางสอน'}${t.x?' · เพิ่มในเครื่องนี้':''}</div></div>${t.x?`<button class="x" data-tdel="${esc(t.name)}">ลบ</button>`:'<span class="hint" style="margin:0">ในระบบ</span>'}</div>`).join('')+'</div>').join(''):'<div class="empty">ยังไม่มีครูในฐานข้อมูล เพิ่มได้ด้านล่าง</div>';
+  $('#dlDept').innerHTML=Object.keys(by).filter(Boolean).map(d=>`<option value="${esc(d)}">`).join('');
+  $('#tdTerm').value=$('#tdTerm').value||DEPT.term;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;XDB=XDB.filter(x=>x.name!==b.dataset.tdel);saveX();rebuildDept();refreshAfterDb()});
+const tdm=(id,t,ok)=>{const m=$(id);m.textContent=t;m.style.color=ok?'var(--ok)':'var(--err)'};
+$('#tdAdd').onclick=()=>{
+  const name=$('#tdName').value.trim();if(!name){tdm('#tdMsg','ใส่ชื่อ - นามสกุลก่อน',0);return}
+  const sc=parseSchedText($('#tdSched').value);
+  addX(mkTeacher({prefix:$('#tdPre').value,name,dept:$('#tdDept').value,head:$('#tdHead').value,rows:sc.rows}));
+  tdm('#tdMsg',`เพิ่มแล้ว: ${name} · ${sc.rows.length} คาบ`+(sc.bad?` · ข้าม ${sc.bad} บรรทัดที่อ่านวัน/เวลาไม่ได้`:''),1);
+  $('#tdName').value='';$('#tdSched').value='';
+};
+$('#tdMe').onclick=()=>{
+  if(!S.p.name){tdm('#tdMsg','กรอกชื่อในแท็บ “ข้อมูลครู” ก่อน',0);return}
+  const t=meTeacher();addX(t);tdm('#tdMsg',`เพิ่มตัวคุณแล้ว: ${t.sched.length} คาบ ${t.subj.length} รายวิชา`,1);
+};
+$('#tdExpMe').onclick=async()=>{
+  if(!S.p.name){tdm('#tdMsg2','กรอกชื่อในแท็บ “ข้อมูลครู” ก่อน',0);return}
+  const t=meTeacher();
+  try{await saveFile('ข้อมูลครู-'+S.p.name.split(' ')[0]+'.json',new Blob([JSON.stringify({app:'stc-leave',v:1,teachers:[t]},null,1)],{type:'application/json'}));tdm('#tdMsg2','บันทึกไฟล์แล้ว ส่งให้ผู้ดูแลระบบได้เลย',1)}catch(e){tdm('#tdMsg2','บันทึกไฟล์ไม่สำเร็จ',0)}
+};
+$('#tdImp').onchange=async e=>{
+  let n=0,bad=0;
+  for(const f of e.target.files){try{const j=JSON.parse(await f.text());const arr=Array.isArray(j.teachers)?j.teachers:j.teacher?[j.teacher]:[];
+    arr.forEach(t=>{if(t&&t.name&&Array.isArray(t.sched||[])){const i=XDB.findIndex(x=>x.name===t.name);const c={prefix:t.prefix||'',name:String(t.name).trim(),role:t.role||'',dept:t.dept||'',head:t.head||'',subj:t.subj||[],sched:t.sched||[]};if(i>=0)XDB[i]=c;else XDB.push(c);n++}else bad++})}catch(err){bad++}}
+  e.target.value='';saveX();rebuildDept();refreshAfterDb();
+  tdm('#tdMsg2',`นำเข้า ${n} คน`+(bad?` · อ่านไม่ได้ ${bad} รายการ`:''),n>0);
+};
+$('#tdExpJs').onclick=async()=>{
+  const by={};DEPT.teachers.forEach(t=>{const d=t.dept||'';(by[d]=by[d]||{dept:d,head:t.head||'',teachers:[]}).teachers.push(t)});
+  Object.values(by).forEach(g=>{if(!g.head)g.head=(g.teachers.find(t=>t.head)||{}).head||''});
+  const term=$('#tdTerm').value.trim();
+  const q=v=>JSON.stringify(v);
+  const txt='/* ฐานข้อมูลครูและตารางสอน ภาคเรียนที่ '+term+' — ส่งออกจากระบบ แล้วอัปโหลดทับไฟล์ teachers.js เดิม */\nwindow.TEACHER_DB={term:'+q(term)+',depts:[\n'+Object.values(by).map(g=>'{dept:'+q(g.dept)+',head:'+q(g.head)+',teachers:[\n'+g.teachers.map(t=>q({prefix:t.prefix,name:t.name,role:t.role||'',subj:t.subj,sched:t.sched})).join(',\n')+'\n]}').join(',\n')+'\n]};\n';
+  try{await saveFile('teachers.js',new Blob([txt],{type:'text/javascript'}));tdm('#tdMsg2',`บันทึก teachers.js แล้ว (${DEPT.teachers.length} คน) นำไปอัปโหลดทับไฟล์เดิมใน GitHub`,1)}catch(e){tdm('#tdMsg2','บันทึกไฟล์ไม่สำเร็จ',0)}
+};
+
 /* ---------- start ---------- */
 fillInputs();recalcDays();updateStats();updateModeUI();
 if(!S.ttLoaded&&!S.sched.length){const t=findT(S.p.name);if(t)loadTeacher(t,true)}
-if(!S.p.head)S.p.head=DEPT.head;
 refreshLists();
-show(S.step===0?0:S.step===3&&S.mode?3:S.step===2&&S.mode&&S.mode!=='none'?2:1);
+show(!S.p.name?0:S.step===0?0:S.step===3&&S.mode?3:S.step===2&&S.mode&&S.mode!=='none'?2:1);
 </script>
 </body>
 </html>
