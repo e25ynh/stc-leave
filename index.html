@@ -565,7 +565,7 @@ function fresh(){return{
   sched:[],subj:[],mates:[],mt:"me",ret:1,off:{...DEF_OFF}
 }}
 let S=fresh();
-try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw.replace(/เสถียรนนทภัทร(?!์)/g,'เสถียรนนทภัทร์'));S={...S,...o,p:{...S.p,...o.p},l:{...S.l,...o.l,stat:{...S.l.stat,...(o.l||{}).stat}},w:{...S.w,...o.w},off:{...DEF_OFF,...o.off}}}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw.replace(/เสถียรนนทภัทร(?!์)/g,'เสถียรนนทภัทร์').replace(/กนกหกุล|กนมหกุล/g,'กนกมหกุล'));S={...S,...o,p:{...S.p,...o.p},l:{...S.l,...o.l,stat:{...S.l.stat,...(o.l||{}).stat}},w:{...S.w,...o.w},off:{...DEF_OFF,...o.off}}}}catch(e){}
 /* migrate: officials changed in the new HR leave form */
 if(S.off){if(S.off.vpAcadLeave==='นางสาวสำราญจิตร์ ภูมี'&&S.off.vpRes==='นางสาวชุติมา โชคกนกวัฒนา'){S.off.vpAcadLeave=DEF_OFF.vpAcadLeave;S.off.vpRes=DEF_OFF.vpRes}}
 /* migrate: per-row kind + separate teacher for มอบงาน */
