@@ -1,0 +1,10 @@
+global.window={}; require('./site/core.js'); const C=window.Core;
+const seed=require('./seed.json'), sl=require('./slots.json'), fs=require('fs');
+const I=C.buildIndex({groups:seed.groups,subjects:seed.subjects});
+const ws=C.weeksIn(seed.config.weeks,4,7); const t=seed.teachers.find(x=>x.id==='t5');
+t.duty='ผู้ช่วยหัวหน้างานกิจกรรมนักเรียน นักศึกษา';
+const sheets={}; ws.forEach(w=>{const days=C.daysOf(w); sheets[w.no]=sl.t5.map(s=>Object.assign({date:days.find(d=>C.dow(d)===s.dow),note:''},s))});
+const R=sheets[4]; R.forEach(r=>{ if(r.date==='2026-11-05'){r.note='ลากิจ';r.noteText='มอบหมายให้ อ.นพพล ดูแลแทน'} if(r.date==='2026-11-06'){r.note='ลากิจ';r.noteText=r.time.startsWith('09')?'มอบหมายให้ อ.นพพล ดูแลแทน':'มอบให้ อ.ทรงวุฒิ สอนแทน'} });
+const p=C.renderTeacherPacket({cfg:seed.config,teacher:t,idx:I,weeks:ws,sheets},'พฤศจิกายน 2569',{});
+fs.writeFileSync('/tmp/packet.html','<html><head><meta charset=utf-8><style>body{margin:0;background:#888}'+C.FORM_CSS+'.page{margin:10px auto}</style></head><body>'+p.html+'</body><script>'+C.fitText.toString()+';fitText(document)</script></html>');
+console.log('ok');

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ระบบเบิกค่าสอนเกินภาระงาน</title>
+<meta name="claude:search" content="เว็บแอปสำหรับกรอกชั่วโมงสอนนอกเวลารายสัปดาห์ของครูทั้งแผนก คำนวณค่าตอบแทนค่าสอนเกินภาระงานระดับ ปวช. และ ปวส. อัตโนมัติ แล้วพิมพ์ชุดใบเบิก (ใบสำคัญรับเงิน ใบรอง ใบรวมชั่วโมง ใบเบิกรายสัปดาห์) เป็น PDF รายคน มีหน้าข้อมูลหลักสำหรับแก้รายชื่อครู รายวิชา กลุ่มผู้เรียน สัปดาห์ และผู้ลงนาม หน้าตาเป็นแท็บสะอาดตาแบบแบบฟอร์มราชการ">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap">
+<style>
+/* Design: quiet admin tool — paper white + deep teal accent, Sarabun throughout, dense but legible forms. */
+:root{--bg:#f4f6f7;--card:#fff;--ink:#1d2528;--mute:#5d6b70;--line:#dde3e5;--acc:#0f6b66;--acc2:#e3f1ef;--warn:#9a5b00;--warnbg:#fff4e0;--bad:#b42318;--badbg:#fdecea;--ok:#13795b}
+@media (prefers-color-scheme:dark){:root{--bg:#111617;--card:#1a2123;--ink:#e6ecee;--mute:#9aa8ad;--line:#2c3639;--acc:#4fb8ae;--acc2:#16302e;--warn:#f0b35a;--warnbg:#33270f;--bad:#ff8a80;--badbg:#3a1a18;--ok:#5fd3a6}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 Sarabun,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .in{max-width:1180px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.top h1{font-size:18px;margin:0;font-weight:700}.top .sub{color:var(--mute);font-size:13px}
+.top .status{margin-left:auto;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.ok{background:var(--ok)}.dot.busy{background:var(--warn)}.dot.bad{background:var(--bad)}
+nav.tabs{max-width:1180px;margin:0 auto;padding:0 10px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 12px;cursor:pointer;color:var(--mute);white-space:nowrap;font-weight:500}
+nav.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+</style>
+<header class="top">
+  <div class="in">
+    <h1>ระบบเบิกค่าสอนเกินภาระงาน</h1>
+    <span class="sub" id="subtitle">วิทยาลัยเทคนิคสัตหีบ</span>
+    <span class="status"><span class="dot" id="dot"></span><span id="statusText">กำลังเชื่อมต่อ…</span></span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="entry" aria-selected="true">① กรอกคาบสอน</button>
+    <button role="tab" data-tab="print" aria-selected="false">② พิมพ์ใบเบิก</button>
+    <button role="tab" data-tab="master" aria-selected="false">⚙ ข้อมูลหลัก</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px}.card h3{font-size:15px;margin:14px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mute)}label.f input,label.f select{color:var(--ink);font-size:15px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}.btn.ghost{border-color:transparent;background:none}
+.muted{color:var(--mute)}.small{font-size:12.5px}
+.note{border-radius:8px;padding:8px 12px;font-size:13.5px;margin:8px 0}.note.warn{background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--badbg);color:var(--bad)}.note.info{background:var(--acc2);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--acc2);border-radius:999px;padding:4px 12px;font-size:13.5px}.chip b{font-weight:700}
+[hidden]{display:none!important}
+</style>
+<main>
+  <div id="banner"></div>
+
+  <style>
+  .ehead{display:grid;grid-template-columns:minmax(200px,1.2fr) minmax(220px,1.4fr) auto;gap:10px;align-items:end}
+  @media (max-width:760px){.ehead{grid-template-columns:1fr}}
+  .weeknav{display:flex;gap:6px;align-items:end}.weeknav select{flex:1}
+  .rows{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .rh,.rr{display:grid;grid-template-columns:132px 62px minmax(110px,1fr) minmax(120px,1.1fr) 104px 56px 56px 104px 84px 30px;gap:6px;align-items:center}
+  .rh{font-size:12px;color:var(--mute);padding:0 6px}
+  .rr{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px}
+  .rr.bad{border-color:var(--bad)}.rr .lbl{display:none}
+  .rr input,.rr select{width:100%;padding:6px 7px}
+  .rr .calc{font-size:12.5px;text-align:right;line-height:1.2}.rr .calc b{display:block;font-size:14px}
+  .rr .warnline{grid-column:1/-1;font-size:12.5px;color:var(--bad)}
+  .rr .noteline{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:13px}.rr .noteline input{flex:1;min-width:0}.rr .noteline select{width:auto;flex:0 0 auto}.rr .noteline select[hidden],.rr .noteline .split[hidden]{display:none}.rr .noteline .split{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.rr .noteline .split input{flex:0 0 auto}
+  .rr .noteline[hidden]{display:none}.rr.off{background:#fffbd6}
+  @media (max-width:960px){
+    .rh{display:none}
+    .rr{grid-template-columns:1fr 1fr;padding:10px}
+    .rr .lbl{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+    .rr .wide{grid-column:1/-1}.rr .calc{text-align:left}
+    .rr .del{justify-self:end}
+  }
+  .slots .rr{grid-template-columns:96px 62px minmax(110px,1fr) minmax(120px,1.1fr) 104px 56px 56px 30px}
+  .slots .rh{grid-template-columns:96px 62px minmax(110px,1fr) minmax(120px,1.1fr) 104px 56px 56px 30px}
+  @media (max-width:960px){.slots .rr{grid-template-columns:1fr 1fr}}
+  details.box{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 16px;margin-bottom:14px}
+  details.box summary{cursor:pointer;font-weight:600}
+  </style>
+  <section id="tab-entry" role="tabpanel">
+    <div class="card">
+      <div class="ehead">
+        <label class="f">ครูผู้สอน<select id="eTeacher"></select></label>
+        <label class="f">สัปดาห์
+          <span class="weeknav"><button class="btn sm" id="ePrev" aria-label="สัปดาห์ก่อน">◀</button><select id="eWeek"></select><button class="btn sm" id="eNext" aria-label="สัปดาห์ถัดไป">▶</button></span>
+        </label>
+        <div class="chips" id="eChips"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0" id="eTitle">คาบสอนในสัปดาห์</h2>
+        <div class="row">
+          <button class="btn" id="eFromSchedule">⟳ ดึงจากตารางสอนประจำ</button>
+          <button class="btn" id="eFillMonth">⟳ ดึงให้ทุกสัปดาห์ที่ว่างทั้งเดือน (ครูทุกคน)</button>
+          <button class="btn" id="eCopyPrev">คัดลอกจากสัปดาห์ก่อน</button>
+          <button class="btn pri" id="eAdd">+ เพิ่มคาบ</button>
+        </div>
+      </div>
+      <div class="rows" id="eRows"></div>
+      <p class="muted small" id="eHint" style="margin:10px 0 0">เบิกได้เฉพาะชั่วโมง <b>นอกเวลา</b> · ถ้าเลือกหมายเหตุ ไปราชการ / ลากิจ / ลาป่วย ชั่วโมงแถวนั้นจะไม่ถูกนำไปเบิก · บันทึกอัตโนมัติ</p>
+    </div>
+    <details class="box" id="slotBox">
+      <summary>ตารางสอนประจำสัปดาห์ของครูคนนี้ (ตั้งครั้งเดียว แล้วกด “ดึงจากตารางสอนประจำ” ทุกสัปดาห์)</summary>
+      <div class="slots"><div class="rows" id="sRows"></div></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="sAdd">+ เพิ่มคาบประจำ</button><button class="btn" id="sPdf">📄 นำเข้าจาก PDF (RMS / ไฟล์สแกน)</button><input type="file" id="sPdfFile" accept="application/pdf,image/*" hidden><span class="muted small" id="sState"></span></div>
+    </details>
+  </section>
+
+  <style>
+  .preview{background:#8a9396;border-radius:12px;padding:14px;overflow:hidden}
+  .preview .pg{margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.25);width:794px;transform-origin:top left}
+  .sumtable{width:100%;border-collapse:collapse;font-size:14px}.sumtable th,.sumtable td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}.sumtable td.n{text-align:right}
+  .sumtable tr.sel{background:var(--acc2)}
+  .sumtable.wkh tr.dflt td{border-bottom:2px solid #555}.sumtable.wkh input.own{background:#fff3c4;color:#000}.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin:6px 0 10px}.hgrid>div>div{margin:5px 0}.hgrid .hl{display:inline-block;width:44px;font-weight:600}.hck{margin-right:14px;white-space:nowrap;cursor:pointer}@media(max-width:700px){.hgrid{grid-template-columns:1fr}}.sumtable.wkh td.c,.sumtable.wkh th{text-align:center}.sumtable.wkh tr.man{background:#fffbd6}.sumtable.wkh input{width:18px;height:18px}
+  details.fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary .fb{font-size:12px;font-weight:600;background:#fff3b0;border-radius:99px;padding:2px 10px}details.fold>summary .fh{margin-left:auto;font-weight:400}
+  details.fold[open]>summary{margin-bottom:8px}
+  .pfgrid{display:grid;grid-template-columns:200px 260px 52px auto auto auto;justify-content:start;gap:8px 8px;align-items:center}.pfgrid .btn{min-width:36px}.pfls{display:flex;align-items:center;gap:12px;margin-top:12px}.pfls .pfl{width:200px}.pfls select{width:auto}.pfgrid input[type=range]{width:100%}
+  @media(max-width:700px){.pfgrid{grid-template-columns:1fr auto auto auto}.pfgrid .pfl{grid-column:1/-1}.pfgrid input[type=range]{grid-column:1/2}}
+  </style>
+  <section id="tab-print" role="tabpanel" hidden>
+    <div class="card">
+      <div class="row">
+        <label class="f">รอบเบิก (เดือน)<select id="pRound"></select></label>
+        <label class="f">จากสัปดาห์<select id="pFrom"></select></label>
+        <label class="f">ถึงสัปดาห์<select id="pTo"></select></label>
+        <label class="f">ครู<select id="pTeacher"></select></label>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;padding-bottom:8px"><input type="checkbox" id="pEmpty"> พิมพ์สัปดาห์ที่ไม่มีคาบด้วย</label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" id="pPdf">⬇ ดาวน์โหลด PDF</button>
+        <button class="btn" id="pHtml">⬇ ไฟล์สำหรับสั่งพิมพ์ (.html)</button>
+        <span class="muted small" id="pState"></span>
+      </div>
+    </div>
+    <div class="card" id="pFont"></div>
+    <div class="card" id="pHdr"></div>
+    <div class="card"><h2>สรุปยอดรอบนี้</h2><div style="overflow-x:auto"><table class="sumtable" id="pSum"></table></div><div id="pWarn"></div></div>
+    <div class="preview" id="pPreview"></div>
+  </section>
+
+  <style>
+  .mnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .mnav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer}
+  .mnav button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+  .mt{width:100%;border-collapse:collapse;font-size:14px}.mt th{font-size:12.5px;color:var(--mute);text-align:left;font-weight:500;padding:4px}
+  .mt td{padding:3px 4px;border-top:1px solid var(--line)}.mt input,.mt select{width:100%;padding:5px 7px}
+  .tcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+  .tcard .wide{grid-column:1/-1}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin-bottom:6px}
+  .fcard{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+  .fcard:hover{border-color:var(--acc)}.fcard.on{border:2px solid var(--acc);background:var(--acc2)}
+  .fcard .fname{font-size:12.5px;color:var(--mute)}.fcard .fsample{line-height:1.35;color:#000}
+  .fpreview{background:#fff;color:#000;border:1px solid var(--line);border-radius:6px;padding:14px 18px;max-width:720px;line-height:1.5}
+  .savebar{position:sticky;bottom:12px;z-index:15;display:flex;gap:10px;align-items:center;justify-content:flex-end;background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+  </style>
+  <section id="tab-master" role="tabpanel" hidden>
+    <div class="mnav" id="mNav"></div>
+    <div class="card" id="mBody"></div>
+    <div class="savebar" id="saveBar" hidden><span id="saveMsg">มีการแก้ไขที่ยังไม่บันทึก</span><button class="btn" id="mCancel">ยกเลิก</button><button class="btn pri" id="mSave">บันทึก</button></div>
+  </section>
+</main>
+
+<style>
+footer.credit{max-width:1180px;margin:8px auto 28px;padding:12px 16px 0;border-top:1px solid var(--line);color:var(--mute);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+footer.credit b{color:var(--ink);font-weight:600}
+footer.credit button{background:none;border:0;color:var(--acc);cursor:pointer;padding:0;font:inherit;text-decoration:underline}
+dialog.about{max-width:520px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:20px 22px}
+dialog.about::backdrop{background:rgba(0,0,0,.45)}
+dialog.about h2{margin:0 0 4px;font-size:18px}
+dialog.about dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:14px 0;font-size:14px}
+dialog.about dt{color:var(--mute)}dialog.about dd{margin:0}
+dialog.about ul{margin:6px 0 0;padding-left:20px;font-size:13.5px;color:var(--mute)}
+@media print{footer.credit{display:none}}
+</style>
+<footer class="credit">
+  <span>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b></span>
+  <span>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</span>
+  <span>เวอร์ชัน 1.0 · ธันวาคม 2569</span>
+  <button type="button" id="aboutBtn">เกี่ยวกับระบบ</button>
+</footer>
+<dialog class="about" id="aboutDlg">
+  <h2>ระบบเบิกค่าสอนเกินภาระงาน</h2>
+  <div style="color:var(--mute);font-size:13.5px">ใช้แทนไฟล์ Excel เดิมของแผนก: กรอกคาบสอนรายสัปดาห์ แล้วพิมพ์ใบสำคัญรับเงิน ใบเบิก ใบสรุป และใบเบิกรายสัปดาห์ได้ครบชุด</div>
+  <dl>
+    <dt>ผู้พัฒนา</dt><dd>นายธรณ์ภาคย์ เสถียรนนทภัทร์</dd>
+    <dt>หน่วยงาน</dt><dd>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</dd>
+    <dt>เวอร์ชัน</dt><dd>1.0 (ธันวาคม 2569)</dd>
+  </dl>
+  <div style="font-size:14px;font-weight:600">ความสามารถหลัก</div>
+  <ul>
+    <li>ดึงตารางสอนมาเป็นคาบรายสัปดาห์ คัดลอกสัปดาห์ก่อน และเติมทั้งเดือน</li>
+    <li>บันทึกลา / ไปราชการ พร้อมมอบหมายผู้สอนแทน แบ่ง ชม.ใน / ชม.นอก ได้</li>
+    <li>คาบสอนแทนเพิ่มเข้าใบเบิกของผู้สอนแทนโดยอัตโนมัติ</li>
+    <li>ติ๊กระดับชั้นและ ชม.บังคับ ปรับได้รายเดือนและรายสัปดาห์</li>
+    <li>ปรับขนาดตัวอักษรและระยะบรรทัดแยกตามหน้า พิมพ์และบันทึกเป็น PDF ได้</li>
+  </ul>
+  <div style="text-align:right;margin-top:16px"><button class="btn" type="button" id="aboutClose">ปิด</button></div>
+</dialog>
+<script>
+(function () {
+  var d = document.getElementById('aboutDlg');
+  document.getElementById('aboutBtn').addEventListener('click', function () { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
+  document.getElementById('aboutClose').addEventListener('click', function () { if (d.close) d.close(); else d.removeAttribute('open'); });
+  d.addEventListener('click', function (e) { if (e.target === d && d.close) d.close(); });
+})();
+</script>
+
+<style>
+#offscreen{position:fixed;left:-12000px;top:0;width:794px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:14px;z-index:50}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:60;padding:16px}
+.modal .card{max-width:440px;width:100%}
+</style>
+<style>
+dialog.imp{max-width:920px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px 20px}
+dialog.imp::backdrop{background:rgba(0,0,0,.45)}
+dialog.imp h2{margin:0 0 6px;font-size:18px}
+dialog.imp .tw{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+dialog.imp table{width:100%;border-collapse:collapse;font-size:13.5px}
+dialog.imp th,dialog.imp td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+dialog.imp th{position:sticky;top:0;background:var(--card)}
+dialog.imp td.c,dialog.imp th.c{text-align:center}
+dialog.imp tr.new td:nth-child(4)::after{content:" ใหม่";color:var(--warn);font-size:11.5px}
+dialog.imp .opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px}
+dialog.imp .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<dialog class="imp" id="impDlg"><h2>นำเข้าตารางสอนจาก PDF</h2><div id="impBody"></div></dialog>
+<div id="offscreen" aria-hidden="true"></div>
+<div id="toast" hidden></div>
+<div id="modal" class="modal" hidden><div class="card"><p id="modalText" style="margin-top:0"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="modalNo">ยกเลิก</button><button class="btn pri" id="modalYes">ตกลง</button></div></div></div>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
