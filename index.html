@@ -267,15 +267,20 @@ details.more[open] summary{margin-bottom:10px}
       <h2>แชร์ให้ครูทุกคนใช้ <small>ครูที่เพิ่มในหน้านี้เก็บไว้ในเครื่องนี้เท่านั้น</small></h2>
       <p class="hint" style="margin-top:0">ถ้าต้องการให้ทุกคนเห็นครูและตารางเดียวกัน ให้ทำตามนี้</p>
       <ol class="hint" style="margin:4px 0 10px;padding-left:20px;line-height:1.7">
-        <li>ครูแต่ละคนกรอกข้อมูลของตัวเอง แล้วกด “ส่งออกข้อมูลของฉัน” ส่งไฟล์ให้ผู้ดูแลระบบ (ทาง LINE ได้)</li>
-        <li>ผู้ดูแลระบบกด “นำเข้าไฟล์ของครู” เลือกไฟล์ที่ได้รับ (เลือกหลายไฟล์พร้อมกันได้)</li>
+        <li>ครูแต่ละคนกรอกข้อมูลของตัวเอง แล้วกด “ส่งออกข้อมูลของฉัน” ส่งไฟล์ (หรือกด “คัดลอกข้อมูลของฉัน” แล้วส่งเป็นข้อความ) ให้ผู้ดูแลระบบทาง LINE</li>
+        <li>ผู้ดูแลระบบลากไฟล์มาวางในกรอบเส้นประด้านล่าง หรือแตะเลือกไฟล์ (หรือวางข้อความที่ครูคัดลอกมาให้ก็ได้)</li>
         <li>กด “ส่งออก teachers.js” แล้วนำไฟล์ไปอัปโหลดทับไฟล์เดิมใน GitHub ทุกคนจะเห็นข้อมูลใหม่</li>
       </ol>
       <div class="rowbtns">
         <button class="btn" id="tdExpMe">ส่งออกข้อมูลของฉัน (.json)</button>
-        <label class="btn" style="display:inline-flex;align-items:center">นำเข้าไฟล์ของครู<input type="file" id="tdImp" accept=".json,application/json" multiple hidden></label>
-        <button class="btn pri" id="tdExpJs">ส่งออก teachers.js</button>
+        <button class="btn" id="tdCopyMe">คัดลอกข้อมูลของฉัน</button>
       </div>
+      <div class="drop" id="tdDrop"><b>ลากไฟล์ของครูมาวางที่นี่</b><span>หรือแตะเพื่อเลือกไฟล์ (เลือกได้หลายไฟล์พร้อมกัน)</span><input type="file" id="tdImp" multiple></div>
+      <details class="more" id="tdPasteBox"><summary>หรือวางข้อความข้อมูลที่ครูส่งมา (ไม่ต้องใช้ไฟล์)</summary>
+        <textarea class="in" id="tdPaste" style="min-height:90px;font-size:13px" placeholder="วางข้อความที่ครูกด “คัดลอกข้อมูลของฉัน” แล้วส่งมาทาง LINE ที่นี่ วางต่อกันหลายคนได้"></textarea>
+        <div class="rowbtns"><button class="btn pri" id="tdPasteGo">นำเข้าจากข้อความ</button></div>
+      </details>
+      <div class="rowbtns" style="margin-top:14px"><button class="btn pri" id="tdExpJs">ส่งออก teachers.js</button></div>
       <label class="f s4" style="margin-top:12px;max-width:220px">ภาคเรียน (ใช้ตอนส่งออก)<input class="in" id="tdTerm" placeholder="เช่น 1/2570"></label>
       <p class="hint" id="tdMsg2"></p>
     </div>
@@ -340,6 +345,10 @@ details.more[open] summary{margin-bottom:10px}
 .x{border:0;background:none;color:var(--err);cursor:pointer;font-size:14px;padding:4px 6px}
 .tot{margin-top:10px;font-size:15px;display:flex;gap:16px;flex-wrap:wrap}
 .tot b{color:var(--acc)}
+.drop{position:relative;margin-top:12px;border:2px dashed var(--line);border-radius:12px;padding:22px 14px;text-align:center;display:flex;flex-direction:column;gap:4px;background:var(--bg);color:var(--mut);font-size:14px}
+.drop b{color:var(--ink);font-size:15px}
+.drop.on{border-color:var(--acc);background:var(--acc2)}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .rw .kseg{display:flex;gap:6px;margin:2px 0 10px}
 .rw .kseg button{flex:1;min-height:38px;border:1px solid var(--line);background:var(--card);border-radius:9px;font:inherit;font-size:14px;cursor:pointer;color:var(--mut)}
@@ -433,7 +442,7 @@ details.more[open] summary{margin-bottom:10px}
   </aside>
   </div>
 </section>
-  <footer class="credit"><span>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b> · <b class="ver">V1.2</b></span><span>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</span><span>อัปเดตล่าสุด 10 ธันวาคม 2569</span><button class="lnk" id="aboutBtn">เกี่ยวกับระบบ</button></footer>
+  <footer class="credit"><span>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b> · <b class="ver">V1.3</b></span><span>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</span><span>อัปเดตล่าสุด 10 ธันวาคม 2569</span><button class="lnk" id="aboutBtn">เกี่ยวกับระบบ</button></footer>
 </main>
 
 <!-- ============ Choice dialog ============ -->
@@ -453,7 +462,7 @@ details.more[open] summary{margin-bottom:10px}
 <div class="ov" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="abT">
   <div class="dlg">
     <h3 id="abT">เกี่ยวกับระบบ</h3>
-    <p><b>ระบบใบลา + ใบมอบหมายงาน / ใบสอนแทน</b><br>เวอร์ชัน V1.2 · อัปเดต 10 ธันวาคม 2569</p>
+    <p><b>ระบบใบลา + ใบมอบหมายงาน / ใบสอนแทน</b><br>เวอร์ชัน V1.3 · อัปเดต 10 ธันวาคม 2569</p>
     <p>กรอกใบลาครั้งเดียว แล้วระบบดึงข้อมูลไปทำใบมอบหมายงานหรือใบสอนแทน พร้อมสำเนา พิมพ์ A4 ตามแบบฟอร์มของวิทยาลัย</p>
     <p>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b><br>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</p>
     <p class="hint">ข้อมูลทั้งหมดเก็บไว้ในเครื่องที่ใช้งานเท่านั้น</p>
@@ -535,7 +544,7 @@ details.more[open] summary{margin-bottom:10px}
   <button class="btn pri" id="nextBtn">ถัดไป →</button>
 </div></div>
 
-<script src="teachers.js?v=1.2"></script>
+<script src="teachers.js?v=1.3"></script>
 <script>
 /* ฐานข้อมูลครู = teachers.js (ทุกคนเห็นเหมือนกัน) + ครูที่เพิ่มเองในเครื่องนี้ */
 const XKEY='stc-leave-extra-v1';
@@ -1130,12 +1139,39 @@ $('#tdExpMe').onclick=async()=>{
   const t=meTeacher();
   try{await saveFile('ข้อมูลครู-'+S.p.name.split(' ')[0]+'.json',new Blob([JSON.stringify({app:'stc-leave',v:1,teachers:[t]},null,1)],{type:'application/json'}));tdm('#tdMsg2','บันทึกไฟล์แล้ว ส่งให้ผู้ดูแลระบบได้เลย',1)}catch(e){tdm('#tdMsg2','บันทึกไฟล์ไม่สำเร็จ',0)}
 };
-$('#tdImp').onchange=async e=>{
-  let n=0,bad=0;
-  for(const f of e.target.files){try{const j=JSON.parse(await f.text());const arr=Array.isArray(j.teachers)?j.teachers:j.teacher?[j.teacher]:[];
-    arr.forEach(t=>{if(t&&t.name&&Array.isArray(t.sched||[])){const i=XDB.findIndex(x=>x.name===t.name);const c={prefix:t.prefix||'',name:String(t.name).trim(),role:t.role||'',dept:t.dept||'',head:t.head||'',subj:t.subj||[],sched:t.sched||[]};if(i>=0)XDB[i]=c;else XDB.push(c);n++}else bad++})}catch(err){bad++}}
-  e.target.value='';saveX();rebuildDept();refreshAfterDb();
-  tdm('#tdMsg2',`นำเข้า ${n} คน`+(bad?` · อ่านไม่ได้ ${bad} รายการ`:''),n>0);
+function importTexts(items){
+  let n=0,bad=0,badNames=[];
+  items.forEach(({name,text})=>{
+    let arr=null;const t0=String(text||'').replace(/^﻿/,'').trim();
+    const tries=[t0];const a=t0.indexOf('{'),z=t0.lastIndexOf('}');if(a>0&&z>a)tries.push(t0.slice(a,z+1));
+    for(const t of tries){try{const j=JSON.parse(t);arr=Array.isArray(j)?j:Array.isArray(j.teachers)?j.teachers:j.teacher?[j.teacher]:j.name?[j]:null;if(arr)break}catch(e){}}
+    /* วางข้อความหลายก้อนต่อกัน: {...}{...} */
+    if(!arr&&/\}\s*\{/.test(t0)){try{arr=JSON.parse('['+t0.replace(/\}\s*\{/g,'},{')+']').flatMap(j=>Array.isArray(j.teachers)?j.teachers:j.teacher?[j.teacher]:j.name?[j]:[])}catch(e){}}
+    if(!arr){bad++;badNames.push(name);return}
+    arr.forEach(t=>{if(t&&t.name&&Array.isArray(t.sched||[])&&Array.isArray(t.subj||[])){const i=XDB.findIndex(x=>x.name===t.name);const c={prefix:t.prefix||'',name:String(t.name).trim(),role:t.role||'',dept:t.dept||'',head:t.head||'',subj:t.subj||[],sched:t.sched||[]};if(i>=0)XDB[i]=c;else XDB.push(c);n++}else bad++})
+  });
+  saveX();rebuildDept();refreshAfterDb();
+  tdm('#tdMsg2',n?`นำเข้า ${n} คนแล้ว`+(bad?` · อ่านไม่ได้ ${bad} รายการ${badNames.length?' ('+badNames.join(', ')+')':''}`:''):`นำเข้าไม่ได้: อ่านข้อมูลไม่ออก${badNames.length?' ('+badNames.join(', ')+')':''} ตรวจว่าเป็นไฟล์/ข้อความที่ครูส่งออกจากระบบนี้`,n>0);
+  return n;
+}
+async function importFiles(files){
+  const items=[];for(const f of files){try{items.push({name:f.name,text:await f.text()})}catch(e){items.push({name:f.name,text:''})}}
+  importTexts(items);
+}
+$('#tdImp').onchange=async e=>{const fs=[...e.target.files];e.target.value='';await importFiles(fs)};
+const dz=$('#tdDrop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>{e.preventDefault();const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length)importFiles(fs)});
+/* กันเบราว์เซอร์เปิดไฟล์ที่ลากพลาดนอกกรอบ */
+['dragover','drop'].forEach(ev=>addEventListener(ev,e=>{if(e.dataTransfer&&[...e.dataTransfer.types||[]].includes('Files'))e.preventDefault()}));
+$('#tdPasteGo').onclick=()=>{const v=$('#tdPaste').value;if(!v.trim()){tdm('#tdMsg2','วางข้อความก่อน',0);return}if(importTexts([{name:'ข้อความที่วาง',text:v}]))$('#tdPaste').value=''};
+$('#tdCopyMe').onclick=async()=>{
+  if(!S.p.name){tdm('#tdMsg2','กรอกชื่อในแท็บ “ข้อมูลครู” ก่อน',0);return}
+  const txt=JSON.stringify({app:'stc-leave',v:1,teachers:[meTeacher()]});
+  let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  tdm('#tdMsg2',ok?'คัดลอกแล้ว นำไปวางส่งใน LINE ได้เลย':'คัดลอกไม่สำเร็จ ลองใช้ปุ่ม “ส่งออกข้อมูลของฉัน” แทน',ok);
 };
 $('#tdExpJs').onclick=async()=>{
   const by={};DEPT.teachers.forEach(t=>{const d=t.dept||'';(by[d]=by[d]||{dept:d,head:t.head||'',teachers:[]}).teachers.push(t)});
