@@ -81,7 +81,10 @@ textarea.in{min-height:70px;resize:vertical}
 .sigShow{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
 .sigShow img{max-height:90px;max-width:100%}
 .sigEd{padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:var(--card);box-shadow:0 6px 24px rgba(0,0,0,.12);position:relative}
-.s3side{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:20;margin-top:12px}
+.s3grid{display:flex;flex-direction:column}
+.s3main,.s3side{display:contents}
+.dlCard{order:-1}
+.sigEd{order:1;position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:20;margin-top:12px}
 .sigCol{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;background:none;font-size:16px;color:var(--mut);cursor:pointer}
 .sigEd.min #sigEdYes .sigRow{display:none}
 .sigEd.min .sigEdH{margin:0;padding-right:34px}
@@ -90,7 +93,12 @@ textarea.in{min-height:70px;resize:vertical}
 @media(min-width:1000px){
   body.on3 main,body.on3 .top-in,body.on3 .bar-in{max-width:1220px}
   .s3grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
-  .s3side{position:sticky;top:130px;bottom:auto;margin-top:0}
+  .s3main{display:block}
+  .s3side{display:flex;flex-direction:column;gap:14px;position:sticky;top:130px;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 14px}
+  .dlCard{order:0;margin:0;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+  .dlCard h2{font-size:16px;margin-bottom:10px}
+  .dlCard .dlrow .btn{flex:1 1 100%}
+  .sigEd{order:0;position:relative;bottom:auto;margin-top:0}
   .sigCol{display:none}
   .sigEd.min #sigEdYes .sigRow{display:flex}
   .s3side .ib{width:36px;height:36px}
@@ -416,7 +424,10 @@ details.more[open] summary{margin-bottom:10px}
 </style>
 <section id="s3" hidden>
   <div class="s3grid"><div class="s3main">
-  <div class="card">
+  <div class="pv" id="pv"></div>
+  </div>
+  <aside class="s3side">
+  <div class="card dlCard" id="dlCard">
     <h2>ตรวจเอกสาร</h2>
     <div class="dlrow">
       <button class="btn pri" id="dlPdf">ดาวน์โหลด PDF</button>
@@ -426,9 +437,6 @@ details.more[open] summary{margin-bottom:10px}
     <p class="hint">PDF ขนาด A4 รวมทุกใบในไฟล์เดียว ส่งต่อทาง LINE หรือสั่งพิมพ์ได้เลย · ไฟล์ .html เปิดในเบราว์เซอร์คอมพิวเตอร์แล้วจะขึ้นหน้าพิมพ์ให้เอง</p>
     <div class="modeSw" id="pvMode" style="margin-top:10px"></div>
   </div>
-  <div class="pv" id="pv"></div>
-  </div>
-  <aside class="s3side">
     <div class="sigEd" id="sigEd"><button class="sigCol" id="sigCol" aria-label="ย่อแผง">▾</button>
       <div id="sigEdNo">ยังไม่มีลายเซ็นอิเล็กทรอนิกส์ · <button class="lnk" id="sigGo">ตั้งลายเซ็น</button></div>
       <div id="sigEdYes" hidden>
@@ -442,7 +450,7 @@ details.more[open] summary{margin-bottom:10px}
   </aside>
   </div>
 </section>
-  <footer class="credit"><span>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b> · <b class="ver">V1.3</b></span><span>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</span><span>อัปเดตล่าสุด 10 ธันวาคม 2569</span><button class="lnk" id="aboutBtn">เกี่ยวกับระบบ</button></footer>
+  <footer class="credit"><span>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b> · <b class="ver">V1.4</b></span><span>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</span><span>อัปเดตล่าสุด 14 ธันวาคม 2569</span><button class="lnk" id="aboutBtn">เกี่ยวกับระบบ</button></footer>
 </main>
 
 <!-- ============ Choice dialog ============ -->
@@ -462,7 +470,7 @@ details.more[open] summary{margin-bottom:10px}
 <div class="ov" id="about" hidden role="dialog" aria-modal="true" aria-labelledby="abT">
   <div class="dlg">
     <h3 id="abT">เกี่ยวกับระบบ</h3>
-    <p><b>ระบบใบลา + ใบมอบหมายงาน / ใบสอนแทน</b><br>เวอร์ชัน V1.3 · อัปเดต 10 ธันวาคม 2569</p>
+    <p><b>ระบบใบลา + ใบมอบหมายงาน / ใบสอนแทน</b><br>เวอร์ชัน V1.4 · อัปเดต 14 ธันวาคม 2569</p>
     <p>กรอกใบลาครั้งเดียว แล้วระบบดึงข้อมูลไปทำใบมอบหมายงานหรือใบสอนแทน พร้อมสำเนา พิมพ์ A4 ตามแบบฟอร์มของวิทยาลัย</p>
     <p>พัฒนาโดย <b>นายธรณ์ภาคย์ เสถียรนนทภัทร์</b><br>แผนกวิชาเทคนิคพื้นฐาน วิทยาลัยเทคนิคสัตหีบ</p>
     <p class="hint">ข้อมูลทั้งหมดเก็บไว้ในเครื่องที่ใช้งานเท่านั้น</p>
@@ -544,7 +552,7 @@ details.more[open] summary{margin-bottom:10px}
   <button class="btn pri" id="nextBtn">ถัดไป →</button>
 </div></div>
 
-<script src="teachers.js?v=1.3"></script>
+<script src="teachers.js?v=1.4"></script>
 <script>
 /* ฐานข้อมูลครู = teachers.js (ทุกคนเห็นเหมือนกัน) + ครูที่เพิ่มเองในเครื่องนี้ */
 const XKEY='stc-leave-extra-v1';
